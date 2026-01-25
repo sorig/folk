@@ -296,22 +296,19 @@ Subscribe: print program /id/ with /...options/ {
 
     set printer [dict getdef $options printer /printer/]
     set format [dict getdef $options format /format/]
-    # TODO: we don't use /sided/ for anything right now.
     set results [Query! printer $printer can print /sided/ $format paper]
     if {[llength $results] > 0} {
         set result [lindex $results 0]
         dict with result {
             set args [list -P $printer -o media=$format]
+            if {$sided eq "double-sided"} {
+                lappend args -o sides=two-sided-long-edge
+            }
         }
     } else {
         puts stderr "print.folk: Couldn't find a matching configured printer; using bare lpr command"
         set args [list]
         set format letter
-    }
-
-    # HACK: added for folk2 launch party printing
-    if {[dict exists $options printer]} {
-        set args [list -P [dict get $options printer]]
     }
 
     set ps [programToPs $id $code $format]
